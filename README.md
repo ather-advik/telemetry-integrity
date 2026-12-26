@@ -1,17 +1,18 @@
-# Telemetry Integrity
+# telemetry-integrity
 
-A dependency-free command-line tool that checks ISO-8601 telemetry timestamps for invalid or missing values, duplicates, backward clock steps, and intervals above a chosen limit. It reports row numbers and JSON output for reproducible data-quality checks.
+Check a CSV telemetry file for timestamp fields that are missing, malformed, duplicated, out of order, or separated by gaps larger than a chosen threshold. Findings are emitted as JSON and the input file is left untouched.
 
-## Run
+## Run it
+
+Python 3.10 or newer is required. From the repository root:
 
 ```powershell
-$env:PYTHONPATH = "src"
-python -m unittest discover -s tests -v
-python -m telemetry_integrity examples/sample.csv --max-gap-seconds 3
+python -m pip install .
+telemetry-integrity examples/sample.csv --timestamp-column timestamp --max-gap-seconds 5
 ```
 
-The CLI exits 0 when clean, 1 when it finds a data-quality issue, and 2 for input/usage errors. It treats naive timestamps as UTC and compares instants after timezone normalization.
+For a source checkout without installing the command, use `python -m telemetry_integrity examples/sample.csv --max-gap-seconds 5` with `PYTHONPATH=src`. Exit status is 0 when no findings are reported, 1 when data findings exist, and 2 for a usage or file error. Run regression tests with `python -m unittest discover -s tests -v`.
 
-## Scope
+Timestamps are normalized to UTC; a timezone-free timestamp is interpreted as UTC. The checker evaluates timestamp integrity only. It cannot establish sensor correctness, packet completeness, clock accuracy, or scientific validity.
 
-This checks timestamp integrity only. It does not infer sensor calibration, detect scientifically invalid values, repair data, or establish that a dataset is authentic. The tool does not modify input files. MIT licensed. AI assistance was used to draft this prototype; the student should inspect, reproduce, and understand it before claiming authorship.
+AI assistance contributed to parts of the implementation and documentation. Review timestamp conventions and outputs for your data pipeline. See [LICENSE](LICENSE).
